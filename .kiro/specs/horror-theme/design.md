@@ -46,7 +46,13 @@ All work is in `src/ui/` and `src/index.css`. Nothing in `src/core/` or `src/dat
 
 ### `BloodMeter.tsx`: Blood vial
 - **Props unchanged:** `{ yearlyDrain, monthlyDrain, fill }`.
-- **Markup:** one `<svg role="img" aria-label="Blood Meter {percent}% full: {₹yearly} a year is still being drained.">`, viewBox `0 0 120 220`. The figures stay as visible text next to the vial, as today.
+- **Markup:** one `<svg role="img" aria-label="Blood Meter {percent}% full: {₹yearly} a year is still being drained.">`, viewBox `0 0 120 220`. The yearly and monthly figures stay as visible text.
+- **Figure placement (responsive):** the section is a flex container, `flex-col sm:flex-row lg:flex-col`.
+  - Below 640 px: figures under the vial, centred.
+  - 640–1023 px (one-column dashboard): figures beside the vial.
+  - 1024 px and up: the meter sits in the 18–22rem summary column (Requirement 9), so figures go under the vial again.
+
+  The empty-state dashboard has no meter, so the summary-column case only occurs when the two-column grid is active.
 - **Layers inside the SVG**, all `aria-hidden` children:
   1. Glass body: a rounded tube with a neck and cork, stroked with `--glass`.
   2. `<clipPath id={vialId}>` holding the inner tube shape.
@@ -63,8 +69,9 @@ All work is in `src/ui/` and `src/index.css`. Nothing in `src/core/` or `src/dat
 
 ### `VampireCard.tsx`: Stake effect, icons, drip, ghost
 - **Root.** The card root gets `data-decision={decision}` and `data-lapsed={possiblyCancelled}`, and the class `vampire-card` with `position: relative`.
-- **Icon slot (`.vampire-icon`):**
-  - A ghost SVG when `possiblyCancelled`, otherwise the existing fang SVG.
+- **Icon slot (`.vampire-icon`, `position: relative`):**
+  - The live icon (`.vampire-icon__live`, in `--blood-bright`): a ghost SVG when `possiblyCancelled`, otherwise the existing fang SVG.
+  - An ash copy of the same icon (`.vampire-icon__ash`, in `--ash`), stacked exactly over it with `opacity: 0` until staked.
   - Plus a bat SVG.
   - All `aria-hidden`.
 - **Stake layer (`<span class="stake-fx" aria-hidden="true">`)**, over the icon slot with `pointer-events: none`. It contains:
@@ -72,7 +79,9 @@ All work is in `src/ui/` and `src/index.css`. Nothing in `src/core/` or `src/dat
   - 8 ash particles (`.stake-fx__ash`, each with `--i` for its delay and drift).
 - **CSS, applied only under `.vampire-card[data-decision="stake"]`:**
   - `.stake-fx__stake { animation: stake-strike 0.45s cubic-bezier(.2,.8,.2,1) both; }`. The stake drops from above (translateY and rotate) to the icon, then fades to opacity 0 at 100%, so nothing is left at rest.
-  - `.vampire-icon { animation: ash-crumble 0.6s 0.4s ease-in both; }`. It goes from full colour to greyscale, `opacity: 0.35` and `scale(0.9)`; that is the resting staked look.
+  - `.vampire-icon__live { animation: ash-crumble 0.6s 0.4s ease-in both; }` animates `opacity: 1 → 0` and `transform: scale(1) → scale(0.85)`.
+  - `.vampire-icon__ash { animation: ash-reveal 0.6s 0.4s ease-in both; }` animates `opacity: 0 → 0.6` and `transform: scale(0.95) → scale(0.9)`.
+  - The grey look is two stacked icons cross-fading. No `filter` (such as `grayscale`) or colour is animated, so only `opacity` and `transform` change (Req 8.8). The resting staked look is the ash icon at 0.6 opacity.
   - `.stake-fx__ash { animation: ash-fall 0.7s calc(0.45s + var(--i) * 40ms) ease-in both; }`, with translateY 24px, a sideways drift, and opacity 0.9 → 0.
   - The total is within 1.2s (Req 2.3).
 - **Why it doesn't replay on re-render:** CSS animations start when the selector first matches. React re-renders don't re-add the attribute, so the effect does not replay. Undo removes `data-decision="stake"`, so the icon returns to normal (Req 2.6). Staking again replays it.
@@ -86,7 +95,7 @@ All work is in `src/ui/` and `src/index.css`. Nothing in `src/core/` or `src/dat
   - A ghost icon appears only when `possiblyCancelled`, and the "Possibly cancelled" badge is still present.
   - `.stake-fx` and `.card-drips` are `aria-hidden`.
   - Every SVG on the card is `aria-hidden`.
-  - A CSS test confirms each new keyframe is used with `both` fill mode and that the reduced-motion rule exists.
+  - A CSS test confirms each new keyframe is used with `both` fill mode, that no new keyframe contains `filter`, and that the reduced-motion rule exists.
 
 ### `UploadZone.tsx`: Coffin zone
 - **Structure.** The existing `<label htmlFor={inputId}>` stays rectangular, so its `focus-within` outline is never clipped (Req 4.7). Inside it, an aria-hidden SVG draws the coffin as two parts: the base (`.coffin-base`) and the lid (`.coffin-lid`). The existing text, hint and "Choose a CSV file" span sit centred over the lid.
@@ -105,13 +114,20 @@ All work is in `src/ui/` and `src/index.css`. Nothing in `src/core/` or `src/dat
   export function remainingOpenDelay(startedAt: number, now: number, reducedMotion: boolean): number
   ```
   - **Files:** `App.handleFile` records `performance.now()` when the read starts. On success it awaits `remainingOpenDelay(...)` before dispatching `statementParsed`, whether the next screen is the mapper or the dashboard. On failure it dispatches `fileRejected` at once (Req 4.5).
-  - **Sample data:** `App.handleSample` becomes `async`. It records the start, parses the bundled sample, awaits `remainingOpenDelay(...)`, then dispatches `statementParsed`, so file uploads and sample data behave the same (approved decision 3).
+  - **Sample data:** `App.handleSample` becomes `async`. It does these steps in order:
+    1. dispatches `readStarted`, so `busy` is set before any wait, as `handleFile` already does;
+    2. records the start;
+    3. parses the bundled sample;
+    4. awaits `remainingOpenDelay(...)`;
+    5. dispatches `statementParsed`.
+
+    So file uploads and sample data behave the same (approved decision 3).
   - **Reduced motion is the only skip:** the delay is 0 (Req 4.8). The value is clamped to 0–700 ms (Req 4.4).
   - **No double submit:** while waiting, the reducer's existing `busy` flag stays set (dispatch `readStarted` first), so the input and the sample button stay disabled.
 - **360px:** the SVG scales to the label width (`width: 100%`, `height: auto`), with a minimum label height so the text fits.
 - **Tests:**
   - `remainingOpenDelay` examples: start, partway, after, reduced motion, clock skew (now < start gives the full delay, clamped).
-  - The sample path waits too: `App.tsx` wiring is checked statically, in the same style as the existing Clear-all-data wiring test.
+  - The sample path waits too: `App.tsx` wiring is checked statically, in the same style as the existing Clear-all-data wiring test. The test checks that both `handleFile` and `handleSample` dispatch `readStarted` before awaiting the delay.
   - Static markup: `data-lid="closed"` initially; the coffin SVG is `aria-hidden`; the label still has `for` pointing at the input; the alert still renders with the plain message.
 
 ### `HauntedChrome.tsx` (new): cobwebs, grain, vignette
@@ -123,9 +139,18 @@ All work is in `src/ui/` and `src/index.css`. Nothing in `src/core/` or `src/dat
 - No content wrapper gets `overflow: hidden` or `overflow: auto`, because that would break the sticky summary column (Requirement 9).
 - **Layers, all inline SVG:**
   - **Vignette:** a full-viewport `<svg preserveAspectRatio="none">` with a `radialGradient` from transparent (centre 55%) to `rgb(0 0 0 / 0.55)` at the edges.
-  - **Grain:** an `<svg>` with `<filter><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch"/></filter>` applied to a full rect at `opacity: 0.07`, `mix-blend-mode: overlay`. Static.
+  - **Grain:** one small tiled SVG, not a full-viewport filter.
+    - `.haunted-chrome__grain` is a full-viewport `div` whose `background-image` is a `data:image/svg+xml` URL. That URL holds a 160 × 160 SVG with `<filter><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch"/></filter>` applied to its rect.
+    - It's tiled with `background-size: 160px 160px`, at `opacity: 0.07`, with no `mix-blend-mode`. Static.
+    - The browser renders the turbulence once for the small tile and repeats it, instead of filtering the whole viewport on scroll.
+    - `data:` images are already allowed by the CSP (`img-src 'self' data:`), so nothing is fetched.
+    - The SVG inside the `data:` URL carries `xmlns="http://www.w3.org/2000/svg"`. That is a namespace name, not a request, and the URL guardrail allows it.
   - **Cobwebs:** two corner SVGs (top-left, and top-right mirrored), stroked in `--muted` at 0.35 opacity, sized `min(160px, 28vw)`. Fixed position inside the chrome, so they never widen the page (Req 5.5).
-- **Tests:** the root is `aria-hidden` with the `haunted-chrome` class; the CSS contains `pointer-events: none` for `.haunted-chrome`; no `http` URLs appear in the markup.
+- **Tests:**
+  - The root is `aria-hidden` with the `haunted-chrome` class.
+  - The CSS contains `pointer-events: none` for `.haunted-chrome`.
+  - The grain is a `data:image/svg+xml` background with a `background-size`, not an element with a viewport-sized filter.
+  - No external URLs appear, except the SVG namespace inside `data:` SVG.
 
 ### `CandleGlow.tsx` (new) and `useCandleGlow`
 - **Element:** `<div class="candle-glow-cursor" aria-hidden="true">` inside the chrome layer. It is a `radial-gradient(circle at var(--glow-x) var(--glow-y), var(--glow), transparent 220px)` over the viewport.
@@ -152,7 +177,7 @@ All work is in `src/ui/` and `src/index.css`. Nothing in `src/core/` or `src/dat
 - **Size and spacing:** the title is at least `2.25rem` with `letter-spacing: 0.02em`, since display faces are hard to read small.
 - **Steering and spec updates:**
   - Main spec Req 9.4 is already amended to name `@fontsource/creepster` (approved decision 2).
-  - In Task 6, `.kiro/steering/design-theme.md` gets one Typography line for the display font, and the main `design.md` Privacy line ("Fonts are self-hosted with …") gets the third font, so both match Req 9.4.
+  - In Task 5, `.kiro/steering/design-theme.md` gets one Typography line for the display font, and the main `design.md` Privacy line ("Fonts are self-hosted with …") gets the third font, so both match Req 9.4.
 - **Tests:** `index.css` imports the font from `@fontsource`, not a URL; `.font-display` appears exactly once in the `src/ui` markup, on the `<h1>`; the build output contains the font file under `dist/assets`.
 
 ### Microcopy
@@ -194,12 +219,18 @@ Mandated labels (Req 7.2) are unchanged. New or changed copy:
   - `@media (min-width: 1024px) { .dashboard-grid { grid-template-columns: minmax(18rem, 22rem) 1fr; align-items: start; } }`
   - `@media (min-width: 1024px) and (min-height: 640px) { .summary-column { position: sticky; top: 1.5rem; max-height: calc(100dvh - 3rem); overflow-y: auto; } }`
   - The `max-height` with `overflow-y: auto` keeps every item reachable when the column is taller than the viewport (Req 9.3). Its content includes the Export button, so keyboard focus scrolls it into view.
-- **Inside the summary column,** the Blood vial stacks the vial above its figures, so it fits 18–22rem.
+  - **Focus-ring-safe padding.** An `overflow-y: auto` box clips anything drawn outside it, including the 2 px `:focus-visible` outline and its 2 px offset. So `.summary-column { padding: 0.375rem; }` (6 px, at least the 4 px a ring needs). It applies at all widths, so spacing doesn't jump at the breakpoint. A matching `margin: -0.375rem` keeps the column's outer edge aligned with the grid.
+- **Inside the summary column,** the Blood vial stacks the vial above its figures, so it fits 18–22rem. See BloodMeter "Figure placement".
+- **CSP guardrail in Task 1.** `tests/ui/guardrails.test.ts` reads `vite.config.ts` as text, extracts the quoted CSP directive strings from the `CSP` array, joins them with `'; '`, and expects exactly:
+  `default-src 'self'; connect-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; object-src 'none'; base-uri 'self'`.
+
+  Adding it in the first task means every later task is checked against Req 8.4. Task 11 adds the remaining guardrails to the same file.
 - **Narrow screens (< 1024 px):** a single column in the same order as today (Req 9.4).
 - **Tests:**
   - `containerClassFor` returns the right class for each stage.
   - Static markup: the Summary section comes before the vampire list and contains the meter, the to-review line, the savings banner and Export.
-  - The CSS contains the grid and the sticky media queries.
+  - The CSS contains the grid and the sticky media queries, and `.summary-column` padding of at least 4 px.
+  - The CSP guardrail above.
   - Existing dashboard tests still pass (they count `<article>`s before the first `<details>`; the summary contains none).
 
 ### `UploadScene.tsx` (new, Requirement 10)
@@ -239,7 +270,7 @@ Mandated labels (Req 7.2) are unchanged. New or changed copy:
 ## Files
 | File | Change |
 |---|---|
-| `src/index.css` | New tokens, keyframes (`vial-fill`, `vial-wave`, `stake-strike`, `ash-crumble`, `ash-fall`), coffin, chrome, glow and display-font rules, and the font import (after approval) |
+| `src/index.css` | New tokens, keyframes (`vial-fill`, `vial-wave`, `stake-strike`, `ash-crumble`, `ash-reveal`, `ash-fall`), coffin, chrome, glow and display-font rules, and the font import |
 | `src/ui/components/BloodMeter.tsx` | Rewritten as the vial |
 | `src/ui/components/VampireCard.tsx` | `data-*` attributes, icon slot, stake layer, drips, ghost |
 | `src/ui/components/UploadZone.tsx` | Coffin SVG, lid state |
@@ -248,9 +279,10 @@ Mandated labels (Req 7.2) are unchanged. New or changed copy:
 | `src/ui/App.tsx` | Mount the chrome, the hero `font-display` class, the coffin delay in `handleFile`, copy |
 | `src/ui/components/*` | Copy changes per the table above |
 | `tests/ui/*` | New tests, and updated assertions for replaced markup and copy |
-| `.kiro/steering/design-theme.md` | One line for the display font (Task 6) |
-| `.kiro/specs/subscription-vampire/design.md` | Privacy line names the third font (Task 6) |
-| `THIRD_PARTY_NOTICES.md` | New: Creepster, Cinzel and Inter copyright lines and the OFL 1.1 text (Task 6) |
+| `.kiro/steering/design-theme.md` | One line for the display font (Task 5) |
+| `.kiro/specs/subscription-vampire/design.md` | Privacy line names the third font (Task 5) |
+| `THIRD_PARTY_NOTICES.md` | New: Creepster, Cinzel and Inter copyright lines and the OFL 1.1 text (Task 5) |
+| `tests/ui/guardrails.test.ts` | New: CSP unchanged (Task 1); URL, keyframe and SVG guardrails (Task 11) |
 | `src/ui/layout.ts` | New: `containerClassFor`, `showsHeaderBadge` |
 | `src/ui/components/Dashboard.tsx` | Summary and vampire columns |
 | `src/ui/components/UploadScene.tsx` | New: moon, bats, fog |
@@ -258,9 +290,9 @@ Mandated labels (Req 7.2) are unchanged. New or changed copy:
 
 ## Testing strategy
 - **Same approach as today:** pure helpers in Node, static markup with `renderToStaticMarkup`, CSS text assertions, and injected browser APIs. No new test dependencies.
-- **Guardrail tests (Task 8):**
-  - The CSP string in `vite.config.ts` equals today's exact value.
-  - `src/index.css` and every component contain no `http://` or `https://` except the cancel-guide links that come from `src/data/cancelGuides.ts`.
+- **Guardrail tests (`tests/ui/guardrails.test.ts`):**
+  - **Task 1:** the CSP string in `vite.config.ts` equals today's exact value.
+  - **Task 11:** `src/index.css` and every component contain no `http://` or `https://`, except the cancel-guide links that come from `src/data/cancelGuides.ts` and the SVG namespace `http://www.w3.org/2000/svg` inside `data:` SVG.
   - Every new keyframe name is referenced by a class with `both` fill mode.
   - Every SVG rendered on each screen is either `role="img"` with a label or `aria-hidden`.
   - Contrast pairs are re-checked with the glow blend.

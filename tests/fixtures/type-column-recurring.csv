@@ -1,0 +1,20 @@
+Date,Description,Amount,Type
+2026-01-05,Netflix Subscription,649.00,Debit
+2026-02-05,NETFLIX.COM,649.00,Debit
+2026-03-05,Netflix,649.00,Debit
+2026-01-10,Spotify Premium,119.00,Debit
+2026-02-10,Spotify India,119.00,Debit
+2026-03-10,SPOTIFY,119.00,Debit
+2026-01-15,Amazon Prime,299.00,Debit
+2026-02-15,Amazon Prime Video,299.00,Debit
+2026-03-15,AMAZON PRIME,299.00,Debit
+2026-01-20,Adobe Creative Cloud,1679.00,Debit
+2026-02-20,ADOBE CC,1679.00,Debit
+2026-03-20,Adobe Creative Cloud,1679.00,Debit
+2026-01-25,Electricity Bill,1840.00,Debit
+2026-02-03,Grocery Store,2356.50,Debit
+2026-02-22,Refund - Netflix,-649.00,Credit
+2026-03-01,Salary,65000.00,Credit
+2026-03-12,Cloud Storage Plan,199.00,Debit
+2026-04-12,Cloud Storage Plan,199.00,Debit
+2026-05-12,Cloud Storage Plan,199.00,Debit

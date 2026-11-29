@@ -5,15 +5,25 @@
 
 /* Palette from .kiro/steering/design-theme.md */
 :root {
-  --bg: #0b0710;
-  --surface: #170f20;
-  --surface-2: #22152e;
+  --bg: #130a1a;
+  --surface: #1e1128;
+  --surface-2: #2b1938;
   --blood: #c1121f;
   --blood-bright: #ff4d5e;
   --bone: #f1e9da;
   --muted: #a99bb8;
   --garlic: #7bd389;
   --gold: #e3b04b;
+  /* Horror-theme tokens: decorative fills only, never text */
+  --blood-deep: #6e0a14;
+  --glass: rgb(241 233 218 / 0.18);
+  --ash: #8f8a84;
+  --ghost: #cfc8dc;
+  --glow: rgb(255 190 120 / 0.1);
+  /* Prototype palette: light rose for pill buttons, crimson-to-wine gradient for primary buttons */
+  --rose: #f7b9c8;
+  --btn-from: #bd2557;
+  --btn-to: #8f1137;
 }
 
 @theme inline {
@@ -26,6 +36,9 @@
   --color-muted: var(--muted);
   --color-garlic: var(--garlic);
   --color-gold: var(--gold);
+  --color-ghost: var(--ghost);
+  --color-rose: var(--rose);
+  --font-display: ui-serif, Georgia, 'Times New Roman', serif;
   --font-heading: 'Cinzel', serif;
   --font-sans: 'Inter Variable', system-ui, sans-serif;
 }
@@ -33,11 +46,221 @@
 body {
   margin: 0;
   background-color: var(--bg);
-  background-image: radial-gradient(ellipse at top, var(--surface-2) 0%, var(--bg) 70%);
+  background-image:
+    radial-gradient(ellipse at 15% 0%, rgb(86 38 108 / 0.55) 0%, transparent 55%),
+    radial-gradient(ellipse at 95% 100%, rgb(110 24 62 / 0.4) 0%, transparent 50%);
   background-attachment: fixed;
   color: var(--bone);
   font-family: var(--font-sans);
   font-variant-numeric: tabular-nums;
+}
+
+/* Two-column dashboard (horror-theme Requirement 9). One column below 1024 px. */
+.dashboard-grid {
+  display: grid;
+  gap: 1.5rem;
+}
+
+/* Prototype layout: a sidebar on the left from 1024 px, the summary and list in the main column. */
+@media (min-width: 1024px) {
+  .dashboard-grid {
+    grid-template-columns: 13.5rem minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+/* Desktop dashboard: the page itself does not scroll. The sidebar and the Blood Meter summary stay put,
+   and only the subscription list scrolls. Needs a window at least 640 px tall; on shorter windows (and
+   below 1024 px) it is one normal scrolling page, so nothing is ever cut off. */
+@media (min-width: 1024px) and (min-height: 640px) {
+  .has-sidebar {
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  .has-sidebar > main {
+    flex: 1;
+    min-height: 0;
+  }
+
+  .dashboard-root {
+    flex: 1;
+    min-height: 0;
+  }
+
+  .dashboard-grid {
+    flex: 1;
+    min-height: 0;
+    grid-template-rows: minmax(0, 1fr);
+    align-items: stretch;
+  }
+
+  .dashboard-sidebar {
+    overflow-y: auto;
+    min-height: 0;
+  }
+
+  .dashboard-main {
+    min-height: 0;
+  }
+
+  .dashboard-summary {
+    flex: none;
+  }
+
+  .vampire-column {
+    flex: 1;
+  }
+
+  /* The padding leaves room for the focus rings, which overflow:auto would otherwise clip. */
+  .vampire-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0.375rem;
+    margin: -0.375rem;
+    overscroll-behavior: contain;
+  }
+}
+/* Room for the fixed mobile tab bar. */
+.has-tabbar {
+  padding-bottom: 6rem;
+}
+
+@media (min-width: 1024px) {
+  .has-tabbar {
+    padding-bottom: 1.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .has-sidebar .clear-data,
+  .has-sidebar .privacy-footer {
+    display: none;
+  }
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* ---- Prototype components ---- */
+.panel {
+  background: linear-gradient(160deg, rgb(52 28 68 / 0.82), rgb(26 14 36 / 0.92));
+  border: 1px solid rgb(196 130 210 / 0.22);
+  border-radius: 1.25rem;
+  box-shadow: 0 12px 40px rgb(0 0 0 / 0.35), inset 0 1px 0 rgb(255 255 255 / 0.05);
+}
+
+.btn-primary {
+  background: linear-gradient(180deg, var(--btn-from), var(--btn-to));
+  color: var(--bone);
+  border: 1px solid rgb(255 150 180 / 0.35);
+  box-shadow: 0 0 18px rgb(201 42 94 / 0.35);
+  font-weight: 600;
+}
+.btn-primary:hover:not(:disabled) {
+  filter: brightness(1.12);
+}
+.btn-primary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.btn-rose {
+  background: var(--rose);
+  color: #3a0f1e;
+  font-weight: 600;
+}
+.btn-rose:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+.btn-rose:disabled {
+  opacity: 0.6;
+}
+
+.btn-ghost {
+  background: rgb(255 255 255 / 0.06);
+  border: 1px solid rgb(196 130 210 / 0.3);
+  color: var(--bone);
+  font-weight: 600;
+}
+.btn-ghost:hover:not(:disabled) {
+  background: rgb(255 255 255 / 0.12);
+}
+
+/* "Try with sample data" reads as a text link with a decorative arrow. */
+.link-arrow::after {
+  content: ' →';
+}
+
+.hero {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgb(196 130 210 / 0.25);
+  border-radius: 1.5rem;
+  background: #1a0b24;
+  box-shadow: 0 16px 60px rgb(0 0 0 / 0.45);
+}
+
+.hero-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgb(19 10 26 / 0.82) 0%, rgb(19 10 26 / 0.55) 45%, transparent 75%);
+}
+
+@media (max-width: 1023px) {
+  .hero-shade {
+    background: linear-gradient(180deg, rgb(19 10 26 / 0.7), rgb(19 10 26 / 0.5));
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+/* Blood Meter ring: fills from empty on load and glides on change. */
+@keyframes ring-fill {
+  from { stroke-dashoffset: var(--ring-empty); }
+}
+
+.blood-ring-fill {
+  animation: ring-fill 1.2s ease-out both;
+  transition: stroke-dashoffset 0.8s ease-out;
+}
+
+/* Cancel-guide steps as numbered circles. */
+.guide-steps {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  counter-reset: step;
+}
+.guide-steps li {
+  counter-increment: step;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.6rem;
+  background: rgb(255 255 255 / 0.04);
+  border: 1px solid rgb(196 130 210 / 0.14);
+}
+.guide-steps li + li {
+  margin-top: 0.4rem;
+}
+.guide-steps li::before {
+  content: counter(step);
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  display: grid;
+  place-items: center;
+  border-radius: 9999px;
+  border: 1px solid rgb(247 185 200 / 0.6);
+  color: var(--rose);
+  font-size: 0.75rem;
+  font-weight: 600;
 }
 
 /* Flickering candle glow on primary buttons (design-theme.md). Stopped by the reduced-motion rule below. */
@@ -47,14 +270,35 @@ body {
   60% { box-shadow: 0 0 9px 1px rgb(255 77 94 / 0.3); }
 }
 
-/* Blood Meter: fills from empty on load and glides on change. Stopped by the reduced-motion rule below. */
-@keyframes meter-fill {
-  from { stroke-dashoffset: var(--meter-empty); }
+/* Blood vial: the liquid fills from empty on load, glides on change, and the surface waves.
+   All of it is stopped by the reduced-motion rule below. */
+@keyframes vial-fill {
+  from { transform: translateY(var(--vial-empty)); }
 }
 
-.blood-meter-fill {
-  animation: meter-fill 1.2s ease-out;
-  transition: stroke-dashoffset 0.6s ease-out;
+@keyframes vial-wave {
+  to { transform: translateX(-60px); }
+}
+
+.vial-liquid {
+  transform: translateY(var(--vial-offset));
+  transition: transform 0.8s ease-out;
+  animation: vial-fill 1.2s ease-out both;
+}
+
+.vial-wave {
+  animation: vial-wave 3.2s linear infinite both;
+}
+
+.vial-wave--back {
+  animation-duration: 4.6s;
+  animation-direction: reverse;
+}
+
+/* Card icons: the ash copy sits exactly over the live icon and stays hidden until the Stake effect (Task 4). */
+.vampire-icon__ash {
+  color: var(--ash);
+  opacity: 0;
 }
 
 .candle-glow {
@@ -76,4 +320,182 @@ body {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* ---- Splash screen: full viewport, solid dark, one ghost ---- */
+.splash {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  display: grid;
+  place-items: center;
+  background: #0a0510;
+  /* Fades out over its last 400 ms, so it is gone when the 3 s timer unmounts it. */
+  animation: splash-out 400ms ease-in calc(var(--splash-ms, 3000ms) - 400ms) both;
+}
+
+.splash__ghost {
+  position: relative; /* above the webs */
+  z-index: 1;
+  width: min(62vmin, 30rem);
+  height: auto;
+  filter: drop-shadow(0 0 2.5rem rgb(247 185 200 / 0.28));
+  animation: splash-float 3s ease-in-out both;
+}
+
+@keyframes splash-out {
+  to { opacity: 0; }
+}
+
+@keyframes splash-float {
+  from { transform: translateY(0.75rem) scale(0.94); opacity: 0; }
+  30% { opacity: 1; }
+  to { transform: translateY(-0.5rem) scale(1); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .splash,
+  .splash__ghost {
+    animation: none;
+  }
+}
+
+/* ---- Hero characters ---- */
+.hero-art__glow {
+  position: absolute;
+  inset: 8% 0 0 10%;
+  background: radial-gradient(ellipse at 50% 60%, rgb(214 80 140 / 0.38) 0%, rgb(120 40 150 / 0.2) 40%, transparent 70%);
+  pointer-events: none;
+}
+
+.hero-art__girl,
+.hero-art__ghost {
+  filter: drop-shadow(0 10px 22px rgb(0 0 0 / 0.55));
+  user-select: none;
+}
+
+.hero-art__ghost {
+  filter: drop-shadow(0 0 18px rgb(247 185 200 / 0.35)) drop-shadow(0 8px 14px rgb(0 0 0 / 0.5));
+}
+
+/* ---- Info modals: dimmed, blurred page behind a dark gothic card ---- */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  overflow-y: auto;
+  background: rgb(8 3 14 / 0.72);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  animation: modal-fade 0.2s ease-out both;
+}
+
+.modal-card {
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+  background: linear-gradient(160deg, rgb(58 30 76 / 0.97), rgb(24 12 34 / 0.99));
+  box-shadow: 0 24px 80px rgb(0 0 0 / 0.6), 0 0 40px rgb(201 42 94 / 0.18);
+  animation: modal-rise 0.25s ease-out both;
+}
+
+@keyframes modal-fade {
+  from { opacity: 0; }
+}
+
+@keyframes modal-rise {
+  from { opacity: 0; transform: translateY(0.75rem) scale(0.98); }
+}
+
+.logo-ghost {
+  filter: drop-shadow(0 0 8px rgb(247 185 200 / 0.35));
+}
+
+/* ---- Page background spider webs: behind everything, never interactive ---- */
+.web-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.web {
+  position: absolute;
+  width: 9rem;
+  height: 9rem;
+  opacity: 0.55;
+}
+
+@media (min-width: 640px) {
+  .web { width: 14rem; height: 14rem; }
+}
+
+@media (min-width: 1024px) {
+  .web { width: 20rem; height: 20rem; }
+}
+
+.web__thread {
+  stroke: rgb(205 170 235 / 0.22);
+  stroke-width: 0.8;
+  vector-effect: non-scaling-stroke;
+}
+
+.web__spider {
+  fill: rgb(150 110 185 / 0.6);
+  stroke: rgb(150 110 185 / 0.6);
+}
+
+/* ---- Blood Meter: depth and a few bubbles. Decoration only. ---- */
+.blood-gauge {
+  filter: drop-shadow(0 0 7px rgb(160 14 32 / 0.5));
+}
+
+.blood-bubble {
+  animation: bubble-drift 7s ease-in-out var(--bubble-delay, 0s) infinite;
+}
+
+@keyframes bubble-drift {
+  0%, 100% { transform: translateY(0); opacity: 0.8; }
+  50% { transform: translateY(-2.5px); opacity: 0.35; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .blood-bubble {
+    animation: none;
+  }
+}
+
+/* ---- Mobile sidebar drawer (under 1024 px) ---- */
+.drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgb(8 3 14 / 0.62);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  animation: modal-fade 0.2s ease-out both;
+}
+
+.drawer-panel {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 18rem;
+  max-width: 85vw;
+  overflow-x: hidden;
+  overflow-y: auto;
+  border-radius: 0 1.25rem 1.25rem 0;
+  animation: drawer-in 0.25s ease-out both;
+}
+
+@keyframes drawer-in {
+  from { transform: translateX(-100%); }
 }

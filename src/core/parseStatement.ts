@@ -13,6 +13,9 @@ const VALUE_DATE = /^value/i;
 const DEBIT_COLUMN = /withdrawal|debit|dr\b/i;
 const CREDIT_COLUMN = /deposit|credit|cr\b/i;
 const INDICATOR_COLUMN = /^(dr\s*[/\\]\s*cr|cr\s*[/\\]\s*dr|debit\s*[/\\]\s*credit|credit\s*[/\\]\s*debit|dr\s+or\s+cr)$/i;
+// A plain Type / Txn Type column is the Dr/Cr indicator only when its values are Dr/Cr words (see looksLikeDrCrColumn);
+// elsewhere it can hold payment modes such as UPI or NEFT.
+const TYPE_COLUMN = /^(?:txn\.?|tran\.?|trans\.?|transaction)?\s*type$/i;
 const AMOUNT_COLUMN = /amount|amt/i;
 const BALANCE_COLUMN = /balance/i;
 
@@ -35,7 +38,8 @@ function cell(row: string[], index: number): string {
   return index < 0 ? '' : (row[index] ?? '').trim();
 }
 
-function isHeaderRow(row: string[]): boolean {
+/** A row that has both a date-like and a narration-like cell. */
+export function isHeaderRow(row: string[]): boolean {
   const cells = row.map((c) => c.trim());
   return cells.some((c) => DATE_LIKE.test(c)) && cells.some((c) => NARRATION.test(c));
 }
@@ -49,7 +53,14 @@ function findDateColumn(headers: string[]): number {
   return preferred ? preferred.index : -1;
 }
 
-function detectColumns(headers: string[]): Columns | null {
+/** True when most non-empty values in the column are Dr/Cr markers (Debit, Credit, Dr, Cr, D, C). */
+function looksLikeDrCrColumn(rows: string[][], index: number): boolean {
+  const values = rows.map((row) => cell(row, index)).filter((value) => value !== '');
+  const markers = values.filter((value) => DR_MARKER.test(value) || CR_MARKER.test(value)).length;
+  return values.length > 0 && markers * 10 >= values.length * 8;
+}
+
+function detectColumns(headers: string[], dataRows: string[][]): Columns | null {
   const date = findDateColumn(headers);
   const narration = headers.findIndex((h) => NARRATION.test(h));
   if (date < 0 || narration < 0) return null;
@@ -64,7 +75,8 @@ function detectColumns(headers: string[]): Columns | null {
 
   const amount = headers.findIndex((h) => AMOUNT_COLUMN.test(h) && !BALANCE_COLUMN.test(h));
   if (amount < 0) return null;
-  const indicator = headers.findIndex((h) => isIndicator(h.trim()));
+  let indicator = headers.findIndex((h) => isIndicator(h.trim()));
+  if (indicator < 0) indicator = headers.findIndex((h, i) => TYPE_COLUMN.test(h.trim()) && looksLikeDrCrColumn(dataRows, i));
   return { date, narration, amount: { kind: 'single', amount, indicator } };
 }
 
@@ -151,7 +163,7 @@ export function parseStatement(text: string): ParseResult {
 
   const headers = (rows[headerIndex] ?? []).map((h) => h.trim());
   const dataRows = rows.slice(headerIndex + 1);
-  const columns = detectColumns(headers);
+  const columns = detectColumns(headers, dataRows);
   if (columns === null) {
     return { transactions: [], skippedRows: 0, needsMapping: true, headers, rawRows: dataRows };
   }

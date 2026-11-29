@@ -8,7 +8,7 @@ export default function ClearDataButton({ onClear }: Props) {
     <button
       type="button"
       onClick={onClear}
-      className="self-start rounded-md border border-blood-bright/70 px-4 py-2 font-semibold text-blood-bright hover:bg-surface-2"
+      className="clear-data self-start rounded-md px-2 py-1 font-semibold text-blood-bright underline underline-offset-4 hover:text-rose"
     >
       Clear all data
     </button>

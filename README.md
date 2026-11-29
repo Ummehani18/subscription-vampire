@@ -59,8 +59,8 @@ Spec-driven with Kiro: requirements, design and tasks live in `.kiro/specs/subsc
 - Fortnightly, bi-monthly and half-yearly cadences are not detected.
 - A file containing multiple accounts is not supported.
 - Dates are read day-first; `MM/DD` dates are not supported.
-- Only UTF-8 CSV files are supported; other encodings may be misread.
-- PDF statements are not supported, CSV only.
+- CSV files should be UTF-8; other encodings may be misread.
+- Supported files: CSV, Excel (.xlsx) and text-based PDF, all read in the browser. Old .xls files and scanned (image-only) PDFs are not supported, because there is no OCR. PDF tables are rebuilt from text positions, so an unusual bank layout can come out wrong or fall back to the column mapper; check the preview, or use the bank's CSV or Excel export.
 - Checked cancellation guides exist for Netflix, Spotify, YouTube Premium, ChatGPT and Sony LIV (last verified 22 Nov 2026). Other merchants get general steps.
 
 ## License

@@ -192,11 +192,13 @@ describe('BloodMeter (8.1)', () => {
     expect(renderToStaticMarkup(createElement(BloodMeter, { yearlyDrain: 0, monthlyDrain: 0, fill: 2 }))).toContain('100% full');
   });
 
-  it('animates through a CSS class that the reduced-motion rule switches off', () => {
+  it('animates through CSS classes that the reduced-motion rule switches off', () => {
     const html = renderToStaticMarkup(createElement(BloodMeter, { yearlyDrain: 1, monthlyDrain: 0, fill: 0.5 }));
-    expect(html).toContain('class="blood-meter-fill"');
+    expect(html).toContain('class="blood-ring-fill"');
     const css = read('../../src/index.css');
-    expect(css).toMatch(/\.blood-meter-fill\s*{[^}]*animation:[^}]*transition:/);
+    const ring = /\.blood-ring-fill\s*{([^}]*)}/.exec(css)?.[1] ?? '';
+    expect(ring).toContain('animation:');
+    expect(ring).toContain('transition:');
     const reduced = /@media \(prefers-reduced-motion: reduce\)\s*{([\s\S]*?)\n}/.exec(css)?.[1] ?? '';
     expect(reduced).toContain('animation-duration: 0.01ms !important');
     expect(reduced).toContain('transition-duration: 0.01ms !important');

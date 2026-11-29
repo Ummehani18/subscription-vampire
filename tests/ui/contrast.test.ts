@@ -37,12 +37,19 @@ const TEXT_PAIRS: Array<[string, string]> = [
   ['gold', 'bg'], // price hike, possible duplicate
   ['garlic', 'bg'], // price drop, staked
   ['blood-bright', 'surface-2'],
+  // Prototype restyle: primary buttons are bone text on the gradient's two ends; rose is used for links and labels.
+  ['bone', 'btn-from'],
+  ['bone', 'btn-to'],
+  ['rose', 'bg'],
+  ['rose', 'surface'],
 ];
 
 describe('theme text contrast (WCAG AA, 4.5:1 for normal text)', () => {
-  it('reads all nine palette tokens from src/index.css', () => {
+  it('reads all nine text palette tokens plus the decorative hex tokens from src/index.css', () => {
+    // Fills only, never text, except `rose` (links, pill buttons), which has its own pairs below.
+    const decorative = ['ash', 'blood-deep', 'ghost', 'rose', 'btn-from', 'btn-to'];
     expect(Object.keys(palette).sort()).toEqual(
-      ['bg', 'blood', 'blood-bright', 'bone', 'garlic', 'gold', 'muted', 'surface', 'surface-2'],
+      ['bg', 'blood', 'blood-bright', 'bone', 'garlic', 'gold', 'muted', 'surface', 'surface-2', ...decorative].sort(),
     );
   });
 

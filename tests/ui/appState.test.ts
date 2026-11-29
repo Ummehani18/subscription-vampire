@@ -24,11 +24,11 @@ describe('appReducer: upload', () => {
   });
 
   it('readStarted marks the app busy and clears a previous error', () => {
-    const withError = appReducer(initialState, { type: 'fileRejected', error: 'not-csv' });
+    const withError = appReducer(initialState, { type: 'fileRejected', error: 'unsupported-type' });
     expect(appReducer(withError, { type: 'readStarted' })).toMatchObject({ busy: true, uploadError: null, stage: 'upload' });
   });
 
-  it.each(['not-csv', 'empty', 'too-large', 'unreadable'] as const)(
+  it.each(['unsupported-type', 'empty', 'too-large', 'unreadable', 'xls-legacy', 'spreadsheet-invalid', 'pdf-invalid', 'pdf-encrypted', 'pdf-no-text', 'pdf-no-table'] as const)(
     'fileRejected (%s) stays on the upload screen with the error, and the app stays usable',
     (error) => {
       const busy = appReducer(initialState, { type: 'readStarted' });

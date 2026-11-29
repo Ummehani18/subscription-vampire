@@ -12,8 +12,8 @@ export default function CancelGuide({ merchant, id }: Props) {
   const steps = resolved.kind === 'merchant' ? resolved.guide.steps : resolved.steps;
 
   return (
-    <div id={id} className="flex flex-col gap-2 rounded-md border border-surface-2 bg-bg/60 p-3 text-sm">
-      <ol className="list-decimal space-y-1 pl-5 text-bone">
+    <div id={id} className="flex flex-col gap-3 rounded-xl border border-rose/15 bg-bg/60 p-3 text-sm">
+      <ol className="guide-steps text-bone">
         {steps.map((step) => (
           <li key={step}>{step}</li>
         ))}
@@ -32,7 +32,7 @@ export default function CancelGuide({ merchant, id }: Props) {
         </p>
       )}
       {resolved.kind === 'generic' && <p className="text-muted">General steps: we don't have a checked guide for this merchant.</p>}
-      <p className="font-medium text-gold">{VERIFY_NOTE}.</p>
+      <p className="rounded-lg border border-gold/30 bg-gold/10 px-3 py-2 font-medium text-gold">{VERIFY_NOTE}.</p>
     </div>
   );
 }

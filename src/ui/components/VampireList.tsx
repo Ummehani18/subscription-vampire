@@ -37,7 +37,7 @@ export default function VampireList({ subscriptions, other, dismissed, ...handle
       </section>
 
       {other.length > 0 && (
-        <details className="group rounded-xl border border-surface-2 bg-bg/40 p-4">
+        <details className="group panel p-4">
           <summary className="cursor-pointer font-heading text-xl text-bone">Other recurring payments ({other.length})</summary>
           <p className="mt-2 text-sm text-muted">
             Regular payments that are not known subscriptions, such as rent. They are left out of the Blood Meter until you
@@ -48,7 +48,7 @@ export default function VampireList({ subscriptions, other, dismissed, ...handle
       )}
 
       {dismissed.length > 0 && (
-        <details className="rounded-xl border border-surface-2 bg-bg/40 p-4">
+        <details className="panel p-4">
           <summary className="cursor-pointer font-heading text-xl text-bone">Dismissed ({dismissed.length})</summary>
           <div className="mt-3">{cards(dismissed)}</div>
         </details>

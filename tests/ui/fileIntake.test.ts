@@ -25,9 +25,9 @@ describe('readStatementFile: accepted files', () => {
 });
 
 describe('readStatementFile: rejected files (Req 1.2)', () => {
-  it('rejects a non-CSV file without reading it', async () => {
-    const { file, text } = fakeFile('statement.pdf', CSV);
-    expect(await readStatementFile(file)).toEqual({ ok: false, error: 'not-csv' });
+  it('rejects an unsupported file type without reading it', async () => {
+    const { file, text } = fakeFile('statement.txt', CSV);
+    expect(await readStatementFile(file)).toEqual({ ok: false, error: 'unsupported-type' });
     expect(text).not.toHaveBeenCalled();
   });
 
@@ -56,8 +56,8 @@ describe('readStatementFile: rejected files (Req 1.2)', () => {
   });
 
   it('has a clear message for every error', () => {
-    expect(Object.keys(UPLOAD_ERROR_MESSAGES).sort()).toEqual(['empty', 'not-csv', 'too-large', 'unreadable']);
-    expect(UPLOAD_ERROR_MESSAGES['not-csv']).toMatch(/isn't a CSV/);
+    expect(Object.keys(UPLOAD_ERROR_MESSAGES).sort()).toEqual(['empty', 'pdf-encrypted', 'pdf-invalid', 'pdf-no-table', 'pdf-no-text', 'spreadsheet-invalid', 'too-large', 'unreadable', 'unsupported-type', 'xls-legacy']);
+    expect(UPLOAD_ERROR_MESSAGES['unsupported-type']).toMatch(/\.csv, \.xlsx or text-based \.pdf/);
     expect(UPLOAD_ERROR_MESSAGES.empty).toMatch(/empty/);
     expect(UPLOAD_ERROR_MESSAGES['too-large']).toMatch(/10 MB/);
   });

@@ -20,7 +20,7 @@ describe('App shell (7.1)', () => {
     expect(html).toContain('<h1');
     expect(html).toContain('Subscription Vampire');
     expect(html).toContain('Your statement never leaves this browser.');
-    expect(html).toContain('Drop your bank statement CSV here');
+    expect(html).toContain('Drag &amp; drop your statement here');
   });
 
   it('uses header and main landmarks', () => {
@@ -48,17 +48,17 @@ describe('UploadZone (7.2)', () => {
     const html = render(createElement(UploadZone, props));
     const input = html.match(/<input[^>]*>/)?.[0] ?? '';
     expect(input).toContain('type="file"');
-    expect(input).toContain('accept=".csv,text/csv"');
+    expect(input).toContain('accept=".csv,.xlsx,.pdf,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/pdf"');
     expect(input).not.toContain('tabindex="-1"');
     const id = /id="([^"]+)"/.exec(input)?.[1];
     expect(html).toContain(`for="${id}"`);
     expect(html).toMatch(/<button type="button"[^>]*>Try with sample data<\/button>/);
   });
 
-  it.each(['not-csv', 'empty', 'too-large', 'unreadable'] as const)('shows the %s error as an alert linked to the input', (error) => {
+  it.each((Object.keys(UPLOAD_ERROR_MESSAGES) as Array<keyof typeof UPLOAD_ERROR_MESSAGES>))('shows the %s error as an alert linked to the input', (error) => {
     const html = render(createElement(UploadZone, { ...props, error }));
     const alert = /<p id="([^"]+)" role="alert"[^>]*>([^<]*)<\/p>/.exec(html);
-    expect(alert?.[2]).toBe(UPLOAD_ERROR_MESSAGES[error].replace("'", '&#x27;'));
+    expect(alert?.[2]).toBe(UPLOAD_ERROR_MESSAGES[error].replaceAll("'", '&#x27;'));
     const input = html.match(/<input[^>]*>/)?.[0] ?? '';
     expect(input).toContain('aria-invalid="true"');
     expect(input).toContain(alert?.[1]);
