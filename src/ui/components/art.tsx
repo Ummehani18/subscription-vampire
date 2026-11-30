@@ -71,7 +71,7 @@ export function HeroScene() {
         <rect x="380" y="270" width="48" height="70" />
         <path d="M380 270l24-40 24 40Z" />
       </g>
-      <g fill="#f3c27a" opacity="0.75">
+      <g className="hero-scene__lights" fill="#f3c27a" opacity="0.75">
         <rect x="446" y="238" width="5" height="9" />
         <rect x="508" y="256" width="5" height="9" />
         <rect x="560" y="240" width="5" height="9" />

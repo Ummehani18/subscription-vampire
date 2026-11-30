@@ -32,15 +32,8 @@ describe('Upload messaging', () => {
     expect(upload).not.toMatch(/accept="[^"]*\.xls[,"]/);
   });
 
-  it('shows the small ghost image in the panel corner, decorative and not interactive', () => {
-    const img = /<img[^>]*ghost-mobile\.png[^>]*>/.exec(upload)?.[0] ?? '';
-    expect(img).toContain('alt=""');
-    expect(img).toContain('aria-hidden="true"');
-    expect(img).toContain('width="266"');
-    expect(img).toContain('height="235"');
-    expect(img).toMatch(/pointer-events-none[^"]*absolute|absolute[^"]*pointer-events-none/);
-    expect(img).toMatch(/bottom-2[^"]*right-3|right-3[^"]*bottom-2/);
-    expect(upload).not.toContain('viewBox="0 0 100 120"'); // the old GhostMascot SVG is gone from this panel
+  it('no longer repeats the ghost in the upload panel', () => {
+    expect(upload).not.toContain('ghost-mobile.png');
   });
 });
 describe('Page spider webs', () => {

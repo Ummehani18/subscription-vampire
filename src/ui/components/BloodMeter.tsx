@@ -58,7 +58,6 @@ export default function BloodMeter({ yearlyDrain, monthlyDrain, fill, children }
           Blood Meter
         </h2>
       </div>
-      <img src="/images/ghost-happy-icon.png" alt="" aria-hidden="true" width={160} height={148} decoding="async" className="pointer-events-none absolute right-4 top-3 h-12 w-auto select-none sm:h-16" />
 
       <div className="flex flex-col items-center gap-5 sm:flex-row sm:items-center sm:gap-6">
         <div className="flex shrink-0 flex-col items-center gap-1">

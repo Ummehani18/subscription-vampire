@@ -43,8 +43,8 @@ export default function UploadZone({ onFile, onSample, busy, error }: Props) {
         <HeroScene />
         <div className="hero-shade" />
         <div className="relative z-10 grid lg:min-h-[32rem] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
-        <div className="flex flex-col items-center gap-5 px-6 pb-4 pt-12 text-center lg:items-start lg:justify-center lg:px-12 lg:py-14 lg:text-left">
-          <h2 id={heroId} className="font-display text-5xl leading-tight text-bone sm:text-6xl xl:text-7xl">
+        <div className="flex flex-col items-center gap-5 px-6 pb-4 pt-12 text-center max-[480px]:gap-4 max-[480px]:px-4 max-[480px]:pt-8 lg:items-start lg:justify-center lg:px-12 lg:py-14 lg:text-left">
+          <h2 id={heroId} className="font-display text-5xl leading-tight text-bone max-[480px]:text-4xl sm:text-6xl xl:text-7xl">
             Find. Stake. <span className="text-blood-bright">Save.</span>
           </h2>
           <p className="max-w-sm text-lg text-bone">
@@ -54,7 +54,7 @@ export default function UploadZone({ onFile, onSample, busy, error }: Props) {
             type="button"
             onClick={() => inputRef.current?.click()}
             disabled={busy}
-            className="btn-primary inline-flex items-center gap-2 rounded-full px-7 py-3"
+            className="btn-primary inline-flex touch-manipulation items-center gap-2 rounded-full px-7 py-3"
           >
             <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M12 16V5m0 0-4 4m4-4 4 4M5 19h14" strokeLinecap="round" strokeLinejoin="round" />
@@ -65,17 +65,17 @@ export default function UploadZone({ onFile, onSample, busy, error }: Props) {
             type="button"
             onClick={onSample}
             disabled={busy}
-            className="link-arrow text-sm text-bone underline underline-offset-4 hover:text-rose disabled:opacity-60"
+            className="link-arrow touch-manipulation py-2 text-sm text-bone underline underline-offset-4 hover:text-rose disabled:opacity-60"
           >
             Try with sample data
           </button>
-          <div className="mt-4 lg:mt-8">
+          <div className="mt-4 flex w-full justify-center max-[480px]:mt-2 lg:mt-8">
             <PrivacyBadge />
           </div>
         </div>
 
         {/* Decorative characters. Below the text on small screens, so they never cover the headline or the buttons. */}
-        <div className="hero-art relative h-80 sm:h-[26rem] lg:h-auto lg:min-h-[32rem]" aria-hidden="true">
+        <div className="hero-art pointer-events-none relative h-80 max-[480px]:h-52 sm:h-[26rem] lg:h-auto lg:min-h-[32rem]" aria-hidden="true">
           <span className="hero-art__glow" />
           <img
             src="/images/vampire-girl-hero.png"
@@ -118,8 +118,9 @@ export default function UploadZone({ onFile, onSample, busy, error }: Props) {
             <path d="M12 16V4m0 0-4 4m4-4 4 4" strokeLinecap="round" strokeLinejoin="round" />
             <path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" strokeLinecap="round" />
           </svg>
-          <span className="text-lg text-bone">Drag &amp; drop your statement here</span>
-          <span className="text-sm text-bone">
+          <span className="pointer-only text-lg text-bone">Drag &amp; drop your statement here</span>
+          <span className="touch-only text-lg text-bone">Tap to choose a statement</span>
+          <span className="pointer-only text-sm text-bone">
             or <span className="underline underline-offset-4">click to browse</span>
           </span>
           <span id={hintId} className="text-xs text-muted">
@@ -150,7 +151,6 @@ export default function UploadZone({ onFile, onSample, busy, error }: Props) {
           </p>
         )}
 
-        <img src="/images/ghost-mobile.png" alt="" aria-hidden="true" width={266} height={235} decoding="async" className="pointer-events-none absolute bottom-2 right-3 h-auto w-14 select-none sm:w-20 lg:w-24" />
       </section>
 
     </div>

@@ -123,7 +123,8 @@ body {
 }
 /* Room for the fixed mobile tab bar. */
 .has-tabbar {
-  padding-bottom: 6rem;
+  /* Clears the fixed tab bar (about 3.5rem) and the phone's home-indicator area. */
+  padding-bottom: calc(6rem + env(safe-area-inset-bottom, 0px));
 }
 
 @media (min-width: 1024px) {
@@ -498,4 +499,26 @@ html {
 
 @keyframes drawer-in {
   from { transform: translateX(-100%); }
+}
+
+/* ---- Touch devices: wording that does not mention dragging ---- */
+.touch-only {
+  display: none;
+}
+
+@media (pointer: coarse) {
+  .touch-only {
+    display: inline;
+  }
+
+  .pointer-only {
+    display: none;
+  }
+}
+
+/* The castle's lit windows are small on a wide hero but become brown blocks when the scene is scaled up on a phone. */
+@media (max-width: 1023px) {
+  .hero-scene__lights {
+    display: none;
+  }
 }

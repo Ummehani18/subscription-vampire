@@ -156,11 +156,10 @@ describe('How to Cancel dialog', () => {
     expect(render(null, [])).toContain('There are no subscriptions to show a guide for.');
   });
 
-  it('has a decorative web and ghost, hidden from assistive tech, and the shared dialog behaviour', () => {
+  it('has a decorative web, hidden from assistive tech, and the shared dialog behaviour', () => {
     const html = render('SPOTIFY');
-    expect(html).toContain('src="/images/ghost-mobile.png"');
-    expect(html).toMatch(/<img[^>]*ghost-mobile\.png[^>]*aria-hidden="true"/);
-    expect(html).toContain('class="web ');
+    expect(html).not.toContain('.png');
+    expect(html).toMatch(/<svg aria-hidden="true"[^>]*class="web /);
     expect(html).toContain('aria-label="Close"');
     expect(read('../../src/ui/components/ModalShell.tsx')).toContain('attachEscape(document, onClose)');
   });

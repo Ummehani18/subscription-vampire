@@ -72,9 +72,9 @@ describe('Sidebar', () => {
     expect((sidebar.match(/<li><(?:a|button)[^>]*><svg/g) ?? []).length).toBe(4);
   });
 
-  it('ends with a small ghost and the privacy statement', () => {
-    expect(sidebar).toContain('src="/images/ghost-mobile.png"');
+  it('ends with the privacy statement (the ghost mascot is limited elsewhere)', () => {
     expect(sidebar).toContain('Your statement never leaves this browser.');
+    expect(sidebar).not.toContain('ghost-mobile.png');
   });
 });
 

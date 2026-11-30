@@ -74,15 +74,6 @@ export default function CancelGuideModal({ cards, selectedKey, onSelect, onClose
           </ul>
         </div>
       )}
-      <img
-        src="/images/ghost-mobile.png"
-        alt=""
-        aria-hidden="true"
-        width={266}
-        height={235}
-        decoding="async"
-        className="pointer-events-none ml-auto mt-4 h-auto w-16 select-none sm:w-20"
-      />
     </ModalShell>
   );
 }

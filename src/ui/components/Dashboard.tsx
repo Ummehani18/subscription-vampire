@@ -105,7 +105,6 @@ function SidebarBody({ canExport, onExport, onClear, onGuide, onNavigate }: Side
         </ul>
       </nav>
       <div className="mt-auto flex flex-col items-center gap-2 pt-4 text-center text-xs text-muted">
-        <img src="/images/ghost-mobile.png" alt="" aria-hidden="true" width={266} height={235} decoding="async" className="pointer-events-none h-auto w-16 select-none" />
         <PrivacyBadge />
       </div>
     </>
@@ -124,7 +123,7 @@ function Sidebar(props: SidebarActions) {
 function TabBar({ canExport, onExport, onGuide }: { canExport: boolean; onExport: () => void; onGuide: () => void }) {
   const tab = 'flex flex-1 flex-col items-center gap-1 py-2 text-xs text-bone hover:text-rose disabled:opacity-50';
   return (
-    <nav aria-label="Quick navigation" className="fixed inset-x-0 bottom-0 z-20 border-t border-rose/20 bg-bg/95 lg:hidden">
+    <nav aria-label="Quick navigation" className="fixed inset-x-0 bottom-0 z-20 border-t border-rose/20 bg-bg pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden">
       <ul className="mx-auto flex max-w-md items-stretch">
         <li className="flex flex-1">
           <a href="#top" className={tab}>

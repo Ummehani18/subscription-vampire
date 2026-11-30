@@ -1,7 +1,7 @@
 /** Shown on every screen (Req 9.2). */
 export default function PrivacyBadge() {
   return (
-    <p className="inline-flex items-center gap-2 text-sm text-muted">
+    <p className="flex w-full items-center justify-center gap-2 text-center text-sm text-muted">
       <svg aria-hidden="true" viewBox="0 0 24 24" className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2">
         <rect x="5" y="11" width="14" height="10" rx="2" />
         <path d="M8 11V7a4 4 0 0 1 8 0v4" />
