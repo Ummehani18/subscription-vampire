@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { formatINR } from '../../core/amounts';
 import type { CardDecision } from '../appState';
 import { CADENCE_LABELS, formatShortDate, type CardAction, type CardModel } from '../dashboardModel';
 import { brandFor, toneFor } from '../brands';
 import { BrandMark } from './BrandIcon';
+import { ASH_PARTICLES, STAKE_FX, planStake, prefersReducedMotion } from '../stakeFx';
 import CancelGuide from './CancelGuide';
 
 interface Props {
@@ -61,6 +62,27 @@ function VampireIcon({ merchant, lapsed }: { merchant: string; lapsed: boolean }
     </span>
   );
 }
+/** Strike, impact ring and ash for the staking effect. Decorative, inside the card, and never catches clicks. */
+function StakeFx() {
+  return (
+    <span className="stake-fx" aria-hidden="true">
+      <span className="stake-fx__impact" />
+      <svg focusable="false" viewBox="0 0 64 64" className="stake-fx__stake">
+        <path d="M6 58 14 40 46 8l10 10L24 50Z" fill="#8a5a3a" />
+        <path d="M6 58 14 40l10 10Z" fill="#d8c2a0" />
+        <path d="M46 8l10 10-4 4-10-10Z" fill="#5c3a22" />
+        <path d="M20 44 44 20" stroke="#5c3a22" strokeWidth="1.5" strokeLinecap="round" />
+      </svg>
+      {ASH_PARTICLES.map((p, i) => (
+        <span
+          key={i}
+          className="stake-fx__ash"
+          style={{ left: `${p.x}%`, top: `${p.y}%`, width: p.size, height: p.size, '--dx': `${p.dx}px`, '--dy': `${p.dy}px`, '--delay': `${p.delay}s` } as CSSProperties}
+        />
+      ))}
+    </span>
+  );
+}
 /** One vampire: amount, cadence, dates, text badges and the decision buttons (design: VampireCard). */
 export default function VampireCard({ card, onDecide, onCount, onUndo }: Props) {
   const { vampire, decision } = card;
@@ -68,13 +90,36 @@ export default function VampireCard({ card, onDecide, onCount, onUndo }: Props) 
   const headingId = `vampire-${vampire.key.replace(/[^A-Z0-9]+/gi, '-')}`;
   const guideId = `${headingId}-guide`;
   const [guideOpen, setGuideOpen] = useState(false);
+  // True while the strike and ash effect plays. It never holds up the decision itself (see stakeFx.ts).
+  const [fx, setFx] = useState(false);
+  const fxTimer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(fxTimer.current), []);
+  useEffect(() => {
+    // Undo, Keep or Dismiss while the effect is playing ends it at once, so the card is never left half-animated.
+    if (decision !== 'stake' && fx) {
+      window.clearTimeout(fxTimer.current);
+      setFx(false);
+    }
+  }, [decision, fx]);
+
+  const stake = () => {
+    const plan = planStake(staked, fx, prefersReducedMotion());
+    if (plan.play) {
+      setFx(true);
+      fxTimer.current = window.setTimeout(() => setFx(false), STAKE_FX.totalMs);
+    }
+    if (plan.dispatch) onDecide(vampire.key, 'stake');
+  };
 
   return (
     <article
       aria-labelledby={headingId}
       data-lapsed={vampire.possiblyCancelled}
+      data-decision={decision}
+      data-fx={fx ? 'playing' : undefined}
       className={`vampire-card panel relative flex flex-col gap-3 p-4 ${staked ? 'border-garlic/70!' : ''}`}
     >
+      {fx && <StakeFx />}
       <div className="vampire-row grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] lg:grid-cols-[minmax(0,1.5fr)_auto_auto_auto] lg:items-center lg:gap-5">
         <div className="flex min-w-0 items-center gap-3">
           <VampireIcon merchant={vampire.merchant} lapsed={vampire.possiblyCancelled} />
@@ -130,7 +175,7 @@ export default function VampireCard({ card, onDecide, onCount, onUndo }: Props) 
                 key={action}
                 type="button"
                 aria-pressed={action === 'count' ? undefined : pressed}
-                onClick={() => (action === 'count' ? onCount(vampire.key) : onDecide(vampire.key, action))}
+                onClick={() => (action === 'count' ? onCount(vampire.key) : action === 'stake' ? stake() : onDecide(vampire.key, action))}
                 className={`rounded-lg px-4 py-2 text-sm ${primary ? 'btn-primary' : 'btn-ghost'} ${pressed ? 'ring-2 ring-garlic' : ''}`}
               >
                 {ACTION_LABELS[action]}

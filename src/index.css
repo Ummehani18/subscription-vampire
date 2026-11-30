@@ -522,3 +522,100 @@ html {
     display: none;
   }
 }
+
+/* ---- Stake effect: a stake strikes the card, the card crumbles to ash, then the Blood Meter drains.
+   Only transform and opacity are animated. It plays for about 1.4 s (STAKE_FX.totalMs in stakeFx.ts),
+   only while the card has data-fx="playing", and the card itself returns to its normal staked look. ---- */
+.stake-fx {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.stake-fx__stake {
+  position: absolute;
+  left: 2.25rem;
+  top: 50%;
+  width: 3.25rem;
+  height: 3.25rem;
+  margin-top: -1.9rem;
+  opacity: 0;
+  animation: stake-strike 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.6));
+}
+
+.stake-fx__impact {
+  position: absolute;
+  left: 2.25rem;
+  top: 50%;
+  width: 3.5rem;
+  height: 3.5rem;
+  margin: -1.75rem 0 0 -0.6rem;
+  border-radius: 9999px;
+  border: 2px solid var(--blood-bright);
+  box-shadow: 0 0 18px rgb(255 77 94 / 0.6);
+  opacity: 0;
+  animation: stake-impact 0.6s ease-out 0.3s both;
+}
+
+.stake-fx__ash {
+  position: absolute;
+  border-radius: 9999px;
+  background: var(--ash);
+  opacity: 0;
+  animation: ash-fall 0.75s ease-in calc(var(--delay, 0.4s)) both;
+}
+
+.vampire-card[data-fx='playing'] {
+  animation: stake-shake 0.3s ease-out 0.3s both;
+}
+
+/* The card's own content crumbles away while the ash falls, then settles into the staked look. */
+.vampire-card[data-fx='playing'] > :not(.stake-fx) {
+  animation: ash-content 1.3s ease-in-out both;
+}
+
+@keyframes stake-strike {
+  0% { opacity: 0; transform: translate3d(2.5rem, -2.5rem, 0) rotate(8deg); }
+  15% { opacity: 1; }
+  35% { opacity: 1; transform: translate3d(0, 0, 0) rotate(0deg); }
+  80% { opacity: 1; transform: translate3d(0, 0, 0); }
+  100% { opacity: 0; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes stake-impact {
+  0% { opacity: 0.9; transform: scale(0.2); }
+  100% { opacity: 0; transform: scale(2.2); }
+}
+
+@keyframes stake-shake {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  30% { transform: translate3d(-3px, 0, 0); }
+  60% { transform: translate3d(2px, 0, 0); }
+}
+
+@keyframes ash-content {
+  0%, 22% { opacity: 1; transform: none; }
+  55% { opacity: 0.1; transform: translate3d(0, 3px, 0) scale(0.99); }
+  100% { opacity: 1; transform: none; }
+}
+
+@keyframes ash-fall {
+  0% { opacity: 0; transform: translate3d(0, 0, 0) scale(1); }
+  15% { opacity: 0.9; }
+  100% { opacity: 0; transform: translate3d(var(--dx, 0), var(--dy, 40px), 0) scale(0.5); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stake-fx,
+  .vampire-card[data-fx='playing'],
+  .vampire-card[data-fx='playing'] > :not(.stake-fx) {
+    animation: none;
+  }
+  .stake-fx {
+    display: none;
+  }
+}

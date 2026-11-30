@@ -9,6 +9,8 @@ interface Props {
   fill: number;
   /** Shown beside the ring (the savings card). */
   children?: ReactNode;
+  /** After a stake, how long the arc waits before it drains, so the card's effect plays first. 0 = no wait. */
+  drainDelayMs?: number;
 }
 
 const RADIUS = 64;
@@ -39,7 +41,7 @@ const BUBBLES: ReadonlyArray<{ x: number; y: number; r: number; delay: number }>
  * arc fills on load and glides on change; prefers-reduced-motion turns that off (index.css).
  * The blood look (gradient, highlight, bubbles) is decoration only: it does not change the numbers.
  */
-export default function BloodMeter({ yearlyDrain, monthlyDrain, fill, children }: Props) {
+export default function BloodMeter({ yearlyDrain, monthlyDrain, fill, children, drainDelayMs = 0 }: Props) {
   const clamped = Math.min(1, Math.max(0, fill));
   const percent = Math.round(clamped * 100);
   const offset = ARC * (1 - clamped);
@@ -127,7 +129,7 @@ export default function BloodMeter({ yearlyDrain, monthlyDrain, fill, children }
                     strokeDashoffset={offset}
                     opacity={clamped === 0 ? 0 : 1}
                     className="blood-ring-fill"
-                    style={{ '--ring-empty': `${ARC}` } as CSSProperties}
+                    style={{ '--ring-empty': `${ARC}`, transitionDelay: `${drainDelayMs}ms` } as CSSProperties}
                   />
                   {/* A thin highlight along the outer edge of the blood, for depth. */}
                   <circle
@@ -142,7 +144,7 @@ export default function BloodMeter({ yearlyDrain, monthlyDrain, fill, children }
                     strokeDashoffset={offset}
                     opacity={clamped === 0 ? 0 : 1}
                     className="blood-ring-fill"
-                    style={{ '--ring-empty': `${ARC}` } as CSSProperties}
+                    style={{ '--ring-empty': `${ARC}`, transitionDelay: `${drainDelayMs}ms` } as CSSProperties}
                   />
                 </g>
               </g>

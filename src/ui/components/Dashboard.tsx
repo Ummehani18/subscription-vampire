@@ -8,6 +8,7 @@ import SidebarDrawer from './SidebarDrawer';
 import BloodMeter from './BloodMeter';
 import { hasStaked } from '../stakeList';
 import { SORT_OPTIONS, sortCards, type SortKey } from '../sortCards';
+import { STAKE_FX, prefersReducedMotion } from '../stakeFx';
 import EmptyState from './EmptyState';
 import PrivacyBadge from './PrivacyBadge';
 import ExportButton from './ExportButton';
@@ -151,6 +152,8 @@ function TabBar({ canExport, onExport, onGuide }: { canExport: boolean; onExport
 export default function Dashboard({ vampires, decisions, counted, skippedRows, onExport, onClear, drawerOpen = false, onDrawerClose, ...handlers }: Props) {
   // Display order only; the detected vampires, decisions and totals are not changed by it.
   const [sort, setSort] = useState<SortKey>('cost-desc');
+  // After a stake the Blood Meter waits for the card's effect before it drains (0 for every other change).
+  const [drainDelay, setDrainDelay] = useState(0);
   // The How to Cancel dialog: null = closed, otherwise the chosen subscription's key (or null for the list).
   const [guide, setGuide] = useState<{ key: string | null } | null>(null);
   const openGuide = useCallback(() => setGuide({ key: null }), []);
@@ -169,6 +172,21 @@ export default function Dashboard({ vampires, decisions, counted, skippedRows, o
   const { toReview } = model.totals;
   const canExport = hasStaked(vampires, decisions);
   const sorted = (cards: typeof model.subscriptions) => sortCards(cards, sort);
+  const listHandlers = {
+    ...handlers,
+    onDecide: (key: string, decision: CardDecision) => {
+      setDrainDelay(decision === 'stake' && !prefersReducedMotion() ? STAKE_FX.drainDelayMs : 0);
+      handlers.onDecide(key, decision);
+    },
+    onUndo: (key: string) => {
+      setDrainDelay(0);
+      handlers.onUndo(key);
+    },
+    onCount: (key: string) => {
+      setDrainDelay(0);
+      handlers.onCount(key);
+    },
+  };
   // The sidebar comes first in the DOM, so reading and Tab order match the visual order.
   // From 1024 px the page itself does not scroll: the sidebar and the summary stay in place and only
   // the list below the summary scrolls (.vampire-scroll in index.css). Below that, it is one normal page.
@@ -179,7 +197,7 @@ export default function Dashboard({ vampires, decisions, counted, skippedRows, o
         <Sidebar canExport={canExport} onExport={onExport} onClear={onClear} onGuide={openGuide} />
         <div className="dashboard-main flex min-w-0 flex-col gap-5">
           <section id="summary" aria-label="Summary" className="dashboard-summary scroll-mt-6">
-            <BloodMeter yearlyDrain={model.totals.yearlyDrain} monthlyDrain={model.totals.monthlyDrain} fill={model.meterFill}>
+            <BloodMeter yearlyDrain={model.totals.yearlyDrain} monthlyDrain={model.totals.monthlyDrain} fill={model.meterFill} drainDelayMs={drainDelay}>
               <SavingsBanner stakedCount={model.stakedCount} savedPerYear={model.totals.savedPerYear}>
                 <ExportButton disabled={!canExport} onExport={onExport} />
               </SavingsBanner>
@@ -211,7 +229,7 @@ export default function Dashboard({ vampires, decisions, counted, skippedRows, o
               </label>
             </div>
             <div className="vampire-scroll min-h-0 min-w-0">
-              <VampireList subscriptions={sorted(model.subscriptions)} other={sorted(model.other)} dismissed={sorted(model.dismissed)} {...handlers} />
+              <VampireList subscriptions={sorted(model.subscriptions)} other={sorted(model.other)} dismissed={sorted(model.dismissed)} {...listHandlers} />
             </div>
           </div>
         </div>
