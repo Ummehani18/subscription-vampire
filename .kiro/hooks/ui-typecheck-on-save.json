@@ -8,7 +8,7 @@
       "matcher": "src[\\\\/]ui[\\\\/].*\\.tsx?$",
       "action": {
         "type": "command",
-        "command": "npx tsc --noEmit",
+        "command": "powershell -NoProfile -Command \"Add-Content -Encoding utf8 -Path '.kiro/hook-last-run.txt' -Value ((Get-Date).ToString('o') + ' hook fired'); npx tsc --noEmit 2>&1 | Out-File -Append -Encoding utf8 -FilePath '.kiro/hook-last-run.txt'; Add-Content -Encoding utf8 -Path '.kiro/hook-last-run.txt' -Value ((Get-Date).ToString('o') + ' tsc finished')\"",
         "timeout": 120
       }
     }
